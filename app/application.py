@@ -530,8 +530,8 @@ def print_doc() -> Response | WerkzeugResponse:
         if binary_document is None:
             raise KeyError('document')
         document = str(binary_document.filename)
-        extension: str = str(splitext(document))[1]
-        docname = document.split('.', maxsplit=1)[0]
+        docname, dotted_extension = splitext(document)
+        extension: str = dotted_extension.lstrip('.')
         username = session['prenom'] + ' ' + session['nom']
         copies: str = str(request.form.get('copies'))
         sides: str = request.form.get('recto_verso', '')

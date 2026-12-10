@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
     cups-client \
     libcairo2 \
     libcups2-dev \
+    iproute2 \
     libffi-dev \
     libssl-dev \
     netcat-openbsd \
