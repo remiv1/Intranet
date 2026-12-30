@@ -161,7 +161,21 @@
         }
     }
 
-    async function downloadConfiguration(lease, privateBytes) {
+    function configurationFilename(lease, fallbackProfileName) {
+        const profile = data.profiles.find(item => item.id === lease.profile_id);
+        const profileName = profile?.name || fallbackProfileName;
+        const labels = new Map([
+            ['Administrateur', 'Admin'],
+            ['Fichiers Samba', 'Samba'],
+            ['Charlemagne', 'Charlemagne'],
+        ]);
+        const safeName = labels.get(profileName) || profileName?.normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+        return `Péraudiere-${safeName || `Bail-${lease.id}`}.conf`;
+    }
+
+    async function downloadConfiguration(lease, privateBytes, profileName) {
         const configuration = await request(`${workspace.dataset.leasesUrl}/${lease.id}/configuration`);
         if (typeof configuration.device_public_key !== 'string'
                 || typeof configuration.configuration_template !== 'string'
@@ -174,7 +188,7 @@
         const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = `wireguard-${lease.id}.conf`;
+        link.download = configurationFilename(lease, profileName);
         document.body.append(link);
         link.click();
         link.remove();
@@ -395,7 +409,7 @@
                 device_id: device.id, profile_id: profile.id, duration_minutes: total,
             });
             try {
-                await downloadConfiguration(lease, privateBytes);
+                await downloadConfiguration(lease, privateBytes, profile.name);
                 showMessage('Bail créé et configuration téléchargée.');
             } catch (error) {
                 showMessage(`Bail créé. Le téléchargement a échoué : ${error.message}`, true);
